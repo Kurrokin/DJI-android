@@ -58,7 +58,7 @@ class MirrorService : Service() {
 
         @Volatile var status: String = "idle"
         @Volatile var statusListener: ((String) -> Unit)? = null
-        private fun setStatus(s: String) { status = s; statusListener?.invoke(s); Log.i(TAG, s) }
+        private fun emitStatus(s: String) { status = s; statusListener?.invoke(s); Log.i(TAG, s) }
 
         @Volatile private var active: MirrorService? = null
         /** Recenter the active stream's head tracking, if one is running. */
@@ -68,7 +68,7 @@ class MirrorService : Service() {
     private fun doRecenter() {
         headManager.recenter()
         sender?.recenter()
-        setStatus("recentered head tracking")
+        emitStatus("recentered head tracking")
     }
 
     private lateinit var settings: Settings
@@ -105,10 +105,10 @@ class MirrorService : Service() {
 
     private fun runPipeline(resultCode: Int, resultData: Intent?) {
         try {
-            setStatus("audio: " + AudioRouter(this).apply(settings.audioOutput))
+            emitStatus("audio: " + AudioRouter(this).apply(settings.audioOutput))
 
             val link = openLink() ?: run {
-                setStatus("could not reach the goggles — streaming not started")
+                emitStatus("could not reach the goggles — streaming not started")
                 return
             }
             this.link = link
@@ -123,12 +123,12 @@ class MirrorService : Service() {
             val surface = encoder.start(object : ScreenEncoder.Callback {
                 override fun onAccessUnit(data: ByteArray, ptsUs: Long, keyframe: Boolean) =
                     sender.sendFrame(data, ptsUs, keyframe, config.codec)
-                override fun onError(message: String) = setStatus("encoder: $message")
+                override fun onError(message: String) = emitStatus("encoder: $message")
                 override fun onConfigured(actualFps: Int, hdr: Boolean, codecName: String) {
                     sender.start(config.width, config.height, actualFps, config.codec)
-                    setStatus("streaming ${config.width}x${config.height}@$actualFps ${if (hdr) "HDR/HEVC" else "SDR/H.264"} via $codecName")
+                    emitStatus("streaming ${config.width}x${config.height}@$actualFps ${if (hdr) "HDR/HEVC" else "SDR/H.264"} via $codecName")
                 }
-            }) ?: run { setStatus("encoder failed to start"); return }
+            }) ?: run { emitStatus("encoder failed to start"); return }
 
             sender.onNeedKeyframe = { encoder.requestKeyframe() }
 
@@ -137,7 +137,7 @@ class MirrorService : Service() {
                 Settings.Mode.PANO_360 -> startPano(surface, config)
             }
         } catch (e: Exception) {
-            setStatus("pipeline error: ${e.message}")
+            emitStatus("pipeline error: ${e.message}")
             Log.e(TAG, "pipeline", e)
         }
     }
@@ -145,8 +145,8 @@ class MirrorService : Service() {
     private fun openLink(): EyepieceLink? {
         return when (settings.transport) {
             Settings.Transport.TCP -> {
-                setStatus("connecting to 127.0.0.1:${EyepieceProtocol.PORT} (external adb forward)")
-                try { TcpLink() } catch (e: Exception) { setStatus("TCP connect failed: ${e.message}"); null }
+                emitStatus("connecting to 127.0.0.1:${EyepieceProtocol.PORT} (external adb forward)")
+                try { TcpLink() } catch (e: Exception) { emitStatus("TCP connect failed: ${e.message}"); null }
             }
             Settings.Transport.ADB -> openViaAdb()
         }
@@ -156,33 +156,33 @@ class MirrorService : Service() {
         val usbManager = getSystemService(Context.USB_SERVICE) as UsbManager
         val gogglesUsb = GogglesUsb(this)
         val device = gogglesUsb.findDevice()
-            ?: run { setStatus("no DJI goggles on USB (is the phone the USB host / OTG?)"); return null }
+            ?: run { emitStatus("no DJI goggles on USB (is the phone the USB host / OTG?)"); return null }
         if (!usbManager.hasPermission(device)) {
-            setStatus("USB permission for the goggles not granted yet — grant it on the main screen")
+            emitStatus("USB permission for the goggles not granted yet — grant it on the main screen")
             return null
         }
         if (settings.autoEnableAdb) {
-            gogglesUsb.open(device)?.let { setStatus(gogglesUsb.enableAdb(it)); Thread.sleep(4000) }
+            gogglesUsb.open(device)?.let { emitStatus(gogglesUsb.enableAdb(it)); Thread.sleep(4000) }
         }
         // After enable the goggles re-enumerate; re-scan for the ADB interface.
         val adbDevice = gogglesUsb.findDevice() ?: device
         val crypto = AdbCrypto.loadOrCreate(filesDir)
         val connection = AdbConnection.open(usbManager, adbDevice, crypto) ?: run {
-            setStatus("no ADB interface on the goggles — enable ADB (root) first; see the docs")
+            emitStatus("no ADB interface on the goggles — enable ADB (root) first; see the docs")
             return null
         }
         this.adb = connection
         connection.listener = object : AdbConnection.Listener {
-            override fun onStatus(message: String) = setStatus("adb: $message")
-            override fun onAuthPrompt() = setStatus("accept the 'Allow USB debugging' prompt on the goggles")
-            override fun onConnected() = setStatus("adb connected")
-            override fun onClosed(reason: String) = setStatus("adb closed: $reason")
+            override fun onStatus(message: String) = emitStatus("adb: $message")
+            override fun onAuthPrompt() = emitStatus("accept the 'Allow USB debugging' prompt on the goggles")
+            override fun onConnected() = emitStatus("adb connected")
+            override fun onClosed(reason: String) = emitStatus("adb closed: $reason")
         }
-        if (!connection.connect()) { setStatus("ADB handshake failed / not authorised"); return null }
+        if (!connection.connect()) { emitStatus("ADB handshake failed / not authorised"); return null }
         return try {
             AdbStreamLink(connection.openStream("tcp:${EyepieceProtocol.PORT}"))
         } catch (e: Exception) {
-            setStatus("could not open tcp:${EyepieceProtocol.PORT} on the goggles — is Eyepiece running? ${e.message}")
+            emitStatus("could not open tcp:${EyepieceProtocol.PORT} on the goggles — is Eyepiece running? ${e.message}")
             null
         }
     }
@@ -197,7 +197,7 @@ class MirrorService : Service() {
         sender.onPose = { p ->
             gogglesHead.submit(p.yaw, p.pitch, p.roll)
         }
-        sender.onLog = { setStatus(it) }
+        sender.onLog = { emitStatus(it) }
 
         when (settings.headSource) {
             Source.GOGGLES -> headManager.use(gogglesHead)
@@ -206,18 +206,18 @@ class MirrorService : Service() {
                 val bt = (getSystemService(Context.BLUETOOTH_SERVICE) as android.bluetooth.BluetoothManager).adapter
                 val airpods = AirPodsHeadSource(bt)
                 if (airpods.isAvailable()) headManager.use(airpods)
-                else { setStatus("AirPods head tracking: ${airpods.unavailableReason()}; using phone IMU"); headManager.use(ImuHeadSource(this)) }
+                else { emitStatus("AirPods head tracking: ${airpods.unavailableReason()}; using phone IMU"); headManager.use(ImuHeadSource(this)) }
             }
         }
         sender.setHeadTracking(true)
     }
 
     private fun startScreenCapture(resultCode: Int, resultData: Intent?, surface: android.view.Surface?, config: EncoderConfig) {
-        if (resultData == null || surface == null) { setStatus("no screen-capture permission"); return }
+        if (resultData == null || surface == null) { emitStatus("no screen-capture permission"); return }
         val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         val projection = mpm.getMediaProjection(resultCode, resultData)
         projection.registerCallback(object : MediaProjection.Callback() {
-            override fun onStop() { setStatus("screen capture stopped"); stopEverything() }
+            override fun onStop() { emitStatus("screen capture stopped"); stopEverything() }
         }, null)
         this.projection = projection
         val metrics = resources.displayMetrics
@@ -225,12 +225,12 @@ class MirrorService : Service() {
             "dji-mirror", config.width, config.height, metrics.densityDpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, surface, null, null
         )
-        setStatus("mirroring the phone screen to the goggles")
+        emitStatus("mirroring the phone screen to the goggles")
     }
 
     private fun startPano(surface: android.view.Surface?, config: EncoderConfig) {
         if (surface == null) return
-        val uri = settings.pano360Uri ?: run { setStatus("360 mode: pick a 360 video first"); return }
+        val uri = settings.pano360Uri ?: run { emitStatus("360 mode: pick a 360 video first"); return }
         val renderer = PanoRenderer(surface, config.width, config.height)
         this.renderer = renderer
         Thread({
@@ -242,7 +242,7 @@ class MirrorService : Service() {
             player.isLooping = true
             player.setOnPreparedListener { it.start() }
             player.prepareAsync()
-            setStatus("360 playback -> goggles, steered by ${settings.headSource}")
+            emitStatus("360 playback -> goggles, steered by ${settings.headSource}")
             val frameNs = 1_000_000_000L / config.fps
             while (renderer === this.renderer) {
                 renderer.drawFrame(System.nanoTime())
@@ -282,7 +282,7 @@ class MirrorService : Service() {
         try { opentrack?.close() } catch (_: Exception) {}
         headManager.stop()
         renderer = null
-        setStatus("stopped")
+        emitStatus("stopped")
     }
 
     override fun onDestroy() {
