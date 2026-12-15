@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/modelText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Goggles: not detected" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDetect"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Detect goggles over USB" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUsbPerm"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Grant USB permission" />
+
+        <View android:layout_width="match_parent" android:layout_height="1dp"
+            android:layout_marginVertical="12dp" android:background="?android:attr/listDivider" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Output mode" android:textStyle="bold" />
+        <Spinner android:id="@+id/spinnerMode"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:entries="@array/mode_options" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:text="Frame rate (1080p fixed)" android:textStyle="bold" />
+        <Spinner android:id="@+id/spinnerFps"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:entries="@array/fps_options" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchHdr"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="HDR (HEVC Main10 / HLG — experimental)" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:text="Head tracking source" android:textStyle="bold" />
+        <Spinner android:id="@+id/spinnerHead"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:entries="@array/head_options" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:text="Audio output (goggles have no speakers)" android:textStyle="bold" />
+        <Spinner android:id="@+id/spinnerAudio"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:entries="@array/audio_options" />
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:text="Link to the goggles" android:textStyle="bold" />
+        <Spinner android:id="@+id/spinnerTransport"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:entries="@array/transport_options" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchAutoAdb"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Let the app enable ADB on the goggles (experimental, root)" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPick360"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Pick 360 video" />
+
+        <View android:layout_width="match_parent" android:layout_height="1dp"
+            android:layout_marginVertical="12dp" android:background="?android:attr/listDivider" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStart"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="Start" />
+            <Space android:layout_width="10dp" android:layout_height="wrap_content" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStop"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="Stop" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRecenter"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Recenter head tracking" />
+
+        <TextView
+            android:id="@+id/controllerText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Controller: none"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/statusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="monospace"
+            android:text="idle"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

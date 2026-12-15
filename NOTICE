@@ -1,0 +1,17 @@
+DJI-android
+Copyright (C) 2026 Kurrokin
+
+This program is free software: you can redistribute it and/or modify it under the
+terms of the GNU Affero General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+This product is an independent implementation of publicly documented protocols. It is
+not affiliated with, authorized, or endorsed by DJI or by Apple. "DJI", "Goggles",
+"AirPods" and related marks belong to their respective owners.
+
+See THIRD_PARTY.md for the research this work builds on and the licenses of those
+projects.
