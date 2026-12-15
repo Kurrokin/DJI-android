@@ -25,11 +25,10 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Install SDK packages
-        run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+        with:
+          # Override the default package set (which includes the obsolete "tools"
+          # package and fails) with exactly what AGP 8.5 / compileSdk 34 needs.
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
       - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
